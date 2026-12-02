@@ -17,12 +17,11 @@ jobs:
 
       - name: Smoke test PHAR
         run: |
-          echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}
-          {"jsonrpc":"2.0","method":"notifications/initialized"}
-          {"jsonrpc":"2.0","id":2,"method":"tools/list"}' | timeout 15 php pikvm-mcp.phar --version || true
+          echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci","version":"1.0"}}}' | php pikvm-mcp.phar --config=config/instances.json.sample 2>/dev/null | php -r '$d=json_decode(fgets(STDIN),true); assert($d["result"]["serverInfo"]["name"]==="pikvm-mcp"); echo "PHAR OK\n";'
 
       - name: Create release
         run: |
+          set -e
           VERSION="${{ github.ref_name }}"
           BODY="Release ${VERSION} of PiKVM MCP Server.
 
@@ -32,13 +31,17 @@ jobs:
           chmod +x pikvm-mcp.phar
           \`\`\`"
 
-          RELEASE_ID=$(curl -s -X POST \
+          RELEASE_ID=$(curl -sf -X POST \
             -H "Authorization: token ${FORGE_TOKEN}" \
             -H "Content-Type: application/json" \
             -d "{\"tag_name\":\"${VERSION}\",\"name\":\"${VERSION}\",\"body\":$(echo "$BODY" | jq -Rs .)}" \
             "${{ github.server_url }}/api/v1/repos/${{ github.repository }}/releases" | jq -r '.id')
+          if ! echo "$RELEASE_ID" | grep -Eq '^[0-9]+$'; then
+            echo "Release creation failed (got id: '$RELEASE_ID'). Check the FORGE_TOKEN secret." >&2
+            exit 1
+          fi
 
-          curl -s -X POST \
+          curl -sf -X POST \
             -H "Authorization: token ${FORGE_TOKEN}" \
             -H "Content-Type: application/octet-stream" \
             --data-binary @pikvm-mcp.phar \
