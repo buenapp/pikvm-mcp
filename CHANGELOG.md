@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Changed
 - Re-vendored the Enchilada libraries from canonical upstream masters, closing the gap left by the EnchiladaCurl split (Extras#60, Tortilla#9) and the PHP 8.5 `curl_close()` removal (Extras#63):
   - `libraries/EnchiladaCurl/`, `libraries/EnchiladaMultiHTTP/`, `libraries/EnchiladaWorkerHTTP/`: new eponymous dirs from Extras HTTP/. `EnchiladaMultiHTTP` now extends the abstract `EnchiladaCurl` base and carries the completed-request leak fix (Extras#57); the old leaky copy at `libraries/EnchiladaHTTP/EnchiladaMultiHTTP.class.php` is removed.
